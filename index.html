@@ -858,7 +858,7 @@
   <!-- Firebase + App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // Global App State
@@ -1201,7 +1201,15 @@
     let db = null;
     let auth = null;
     let userId = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'seoul-2026-handbook';
+    const appId = 'seoul-2026-handbook';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCCANTdPRR5rBjS8D2_N5XRwRSHB46xyO4",
+      authDomain: "seoul-2026-handbook.firebaseapp.com",
+      projectId: "seoul-2026-handbook",
+      storageBucket: "seoul-2026-handbook.firebasestorage.app",
+      messagingSenderId: "590457253276",
+      appId: "1:590457253276:web:aa5031ddaf977d8c506c59"
+    };
     let isCloudReady = false;
 
     function updateSyncStatus(ok, text) {
@@ -1212,22 +1220,11 @@
 
     async function initFirebase() {
       try {
-        if (typeof __firebase_config === 'undefined') {
-          updateSyncStatus(false, '本機預覽模式');
-          seedLocalDefaults();
-          renderAll();
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+        await signInAnonymously(auth);
         userId = auth.currentUser?.uid;
         if (!userId) return;
 
