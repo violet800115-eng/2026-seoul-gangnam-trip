@@ -1444,7 +1444,7 @@
         }
         window.appState.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderItinerary();
-        applyItineraryOptimization(snap.docs);
+        applyItineraryOptimization(snap.docs); applyItineraryV2(snap.docs);
       }, (e) => console.error('itinerary error:', e));
     }
 
@@ -1489,6 +1489,44 @@
           }
         }
       } catch (e) { console.error('itinerary optimization error:', e); }
+    }
+
+    // ---- 2026-12-28 v2: remove D1 Olive Young, bagel before checkout, intros + reservation notes ----
+    let itineraryV2Running=false;
+    async function applyItineraryV2(docs){
+      if(itineraryV2Running) return;
+      if(docs.some(d=>(d.data().title||'').includes('Spa Lei') && (d.data().tip||'').includes('【介紹】'))) return;
+      itineraryV2Running=true;
+      const INTRO={
+        '李度熊湯':'【介紹】驛三上班族名店，清燉韓牛湯頭清澈不油膩、肉片軟嫩，冬天落地第一餐暖胃剛好。特色：翻桌快、座位寬敞。【預約】14:30 非尖峰，免預約直接入座；尖峰才需候位。',
+        'JUNO HAIR':'【介紹】韓國大型連鎖沙龍，江南站店設計師多、空間大，韓式層次剪與臉型修飾是強項。特色：免特別預約、現場候位機會高，給照片溝通最準。【預約】不需事前預約，午餐後先登記2人同時剪。',
+        '꿉당':'【介紹】米其林必比登烤豬肉名店，熟成豬頸肉與五花肉炭香濃、專人代烤。特色：新沙站出站即達，吃完步行3分鐘到 Spa Lei。【預約】以現場 CatchTable 候位為主，無法事前線上訂位；18:30前到店登記較不用久等。',
+        'Spa Lei':'【介紹】女性專用東歐風汗蒸幕，海水湯、黃土房、炭房與露天湯，空間安靜精緻。特色：24小時營業、只收女性，晚餐後放鬆剛好。【預約】免預約，現場買票入場。',
+        '橋村炸雞':'【介紹】韓國代表炸雞品牌，蒜味醬油與蜂蜜口味最受歡迎。特色：請飯店櫃台代叫外送，免韓國手機認證。【預約】不用預約，吃得下再叫。',
+        'Egg Drop':'【介紹】韓國人氣滑蛋吐司，奶油煎吐司夾爆漿炒蛋。特色：Kiosk 支援中文與海外卡，快速方便。【預約】免預約。',
+        'Olive Young 中央':'【介紹】江南最大型 Olive Young 旗艦，B1-4樓美妝、保養、健康食品齊全。特色：術後修護與防曬一次買齊，可退稅。【預約】免預約。',
+        '教保文庫':'【介紹】韓國代表大型書店江南店，書籍、文具、設計小物與香氛齊全。特色：新論峴站地下直結，室內避寒好逛。【預約】免預約。',
+        '無月食桌':'【介紹】江南人氣韓式定食，菜包肉、牛小排等套餐擺盤精緻、口味溫和。特色：距診所步行2-3分鐘，醫美前吃全熟食最安心。【預約】可 Naver 預約，午餐尖峰建議預約13:00；未預約需現場候位。',
+        'ON 奧恩':'【介紹】江南站醫美診所，本次施作美版音波、黃金微針與肉毒。特色：術後臉部微紅，晚餐避辛辣與高溫烤爐。【預約】依診所已約時間15:00報到。',
+        '論峴蔘雞湯':'【介紹】24小時蔘雞湯名店，糯米嫩雞燉到入口即化。特色：清淡無辣、不費咬肌，術後晚餐首選。【預約】免預約直接入座。',
+        'BHC':'【介紹】韓國人氣炸雞，起司粉 Bburinkle 與黃金橄欖原味最知名。特色：江南站旗艦店外帶方便。【預約】不用預約；術後48-72小時禁酒。',
+        '倫敦貝果':'【介紹】首爾最紅貝果店之一，島山店空間寬敞、英倫復古風。特色：青蔥乳酪與蜂蜜奶油起司貝果必吃。【預約】當天09:00 CatchTable 遠端候位（外國人可用英文版免韓國號），叫號後10分鐘內到場。',
+        'HAUS NOWHERE':'【介紹】Gentle Monster 展覽型旗艦，結合 Tamburins 香氛與 NUDAKE 甜點。特色：室內裝置藝術好拍照，島山商圈代表景點。【預約】免預約。',
+        '韓一館':'【介紹】1939年創立的百年韓食老店，米其林必比登，銅盤韓牛與骨董飯是招牌。特色：返台前最後一餐吃經典韓牛定食。【預約】建議事前電話或線上預約（02-732-3735），午間定食供應至14:30。',
+        '星空圖書館':'【介紹】COEX Mall 中央13公尺大書牆圖書館，首爾代表室內景點。特色：免費、地下直結不怕冷，同棟可逛街補伴手禮。【預約】免預約；水族館需購票。'
+      };
+      try{
+        for(const d of docs){
+          const data=d.data(); const t=data.title||'';
+          if(data.day===1 && t.includes('Olive Young 江南鎮')){ await deleteDoc(publicDoc('itinerary',d.id)); continue; }
+          const upd={};
+          for(const k in INTRO){ if(t.includes(k) && !(data.tip||'').includes('【介紹】')) upd.tip=(data.tip?data.tip+' ':'')+INTRO[k]; }
+          if(t.includes('退房')){ upd.time='11:00 前'; upd.duration='貝果後回飯店退房'; upd.mustOrder='先吃貝果再退房：10:45前離開貝果店，Uber回L7約10分鐘，11:00前退房寄放行李；檢查充電器、護照、退稅單。16:30回來拿行李。'; }
+          if(t.includes('倫敦貝果')){ upd.time='09:30 - 10:45'; upd.tip='09:00先用CatchTable遠端候位，叫號後10分鐘內到。吃完10:45離開，Uber回L7退房寄行李，再去HAUS DOSAN。'+INTRO['倫敦貝果']; }
+          if(t.includes('HAUS NOWHERE')){ upd.time='11:30 - 12:30'; upd.transport='🚕 L7 Uber約10分鐘／🚶 貝果店步行5分鐘'; }
+          if(Object.keys(upd).length) await updateDoc(publicDoc('itinerary',d.id),upd);
+        }
+      }catch(e){console.error('itinerary v2 error:',e);} itineraryV2Running=false;
     }
     // ---- ITINERARY RENDER & CRUD ----
     function parseStartTime(timeStr) {
