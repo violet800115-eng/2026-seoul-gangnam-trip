@@ -390,7 +390,7 @@
             </div>
           </div>
 
-          <a href="https://www.google.com/maps/search/?api=1&query=L7+Gangnam+by+LOTTE" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-4 py-2 text-sm font-bold inline-flex items-center justify-center gap-1.5 self-start">
+          <a href="https://map.naver.com/p/search/L7%20Gangnam%20by%20LOTTE" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-4 py-2 text-sm font-bold inline-flex items-center justify-center gap-1.5 self-start">
             <span>📍</span> 開啟地圖
           </a>
         </div>
@@ -905,15 +905,15 @@
     };
 
     const DAY_BANNERS = {
-      1: { title: 'Day 1 (1/4 一)：暖胃韓牛雞湯 ➔ 頂級厚切熟成烤肉 ➔ 韓式炸雞宵夜', icon: '🍲' },
-      2: { title: 'Day 2 (1/5 二)：爆漿滑蛋吐司 ➔ 診所旁韓式全熟食盛宴 ➔ 醫美 ➔ 術後清淡雞湯與脆皮雞', icon: '✨' },
-      3: { title: 'Day 3 (1/6 三)：英倫復古貝果早午餐 ➔ 島山公園全熟食韓牛定食 / 春川辣炒雞', icon: '🥯' }
+      1: { title: 'Day 1 (1/4 一)：韓牛湯 ➔ 江南剪髮 ➔ 新沙烤肉 ➔ Spa Lei 女性汗蒸幕', icon: '🍲' },
+      2: { title: 'Day 2 (1/5 二)：滑蛋吐司 ➔ Olive Young／教保文庫 ➔ 醫美 ➔ 術後蔘雞湯', icon: '✨' },
+      3: { title: 'Day 3 (1/6 三)：貝果 ➔ HAUS DOSAN ➔ 韓牛午餐 ➔ 星空圖書館／COEX ➔ 機場', icon: '🥯' }
     };
 
     // Static Default Itinerary Data (seeded into Firestore if empty)
     const ITINERARY_DATA = {
       1: {
-        title: 'Day 1 (1/4 一)：暖胃韓牛雞湯 ➔ 頂級厚切熟成烤肉 ➔ 韓式炸雞宵夜',
+        title: 'Day 1 (1/4 一)：韓牛湯 ➔ 江南剪髮 ➔ 新沙烤肉 ➔ Spa Lei 女性汗蒸幕',
         icon: '🍲',
         items: [
           {
@@ -1001,7 +1001,7 @@
         ]
       },
       2: {
-        title: 'Day 2 (1/5 二)：爆漿滑蛋吐司 ➔ 診所旁韓式全熟食盛宴 ➔ 醫美 ➔ 術後清淡雞湯與脆皮雞',
+        title: 'Day 2 (1/5 二)：滑蛋吐司 ➔ Olive Young／教保文庫 ➔ 醫美 ➔ 術後蔘雞湯',
         icon: '✨',
         items: [
           {
@@ -1119,7 +1119,7 @@
         ]
       },
       3: {
-        title: 'Day 3 (1/6 三)：英倫復古貝果早午餐 ➔ 島山公園全熟食韓牛定食 / 春川辣炒雞',
+        title: 'Day 3 (1/6 三)：貝果 ➔ HAUS DOSAN ➔ 韓牛午餐 ➔ 星空圖書館／COEX ➔ 機場',
         icon: '🥯',
         items: [
           {
@@ -1444,7 +1444,51 @@
         }
         window.appState.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderItinerary();
+        applyItineraryOptimization(snap.docs);
       }, (e) => console.error('itinerary error:', e));
+    }
+
+    // ---- 2026-12-28 itinerary optimization (runs once, shared data) ----
+    let itineraryOptRunning = false;
+    async function applyItineraryOptimization(docs) {
+      if (itineraryOptRunning) return;
+      if (docs.some(d => (d.data().title || '').includes('Spa Lei'))) return;
+      itineraryOptRunning = true;
+      try {
+        const newItems = [
+          { day:1, time:'16:00 - 17:30', duration:'預計 1.5 小時（2人同時剪）', transport:'🚇 2號線 驛三站 역삼역 → 江南站 강남역（1站）／🚕 Uber 約10分鐘', title:'✂️ 剪髮（免特別預約）：JUNO HAIR Garden 江南站店（준오헤어 가든강남역점）', type:'其他', address:'서울특별시 서초구 서초대로77길 27 유빌딩 3층｜首爾瑞草區瑞草大路77街27 3樓；2號線／新盆唐線「江南站 강남역」10號出口步行約1分鐘', hours:'每日 10:00-21:00（週一有營業）', mustOrder:'女性設計剪髮 ₩35,000／人起（依設計師職級不同），2人約 ₩70,000起；大型連鎖、設計師多，現場候位機會較高', budget:'2人約 ₩70,000～₩90,000', tip:'不用特別預約但不保證不用等：午餐後先到店登記2人同時剪，給設計師看想剪的照片。韓文：「예약 없이 두 명 커트 가능한가요? 사진처럼 잘라주세요.」備選：박준뷰티랩 강남점（新論峴站 신논현역 4號出口2分鐘，서울 강남구 강남대로110길 14 2층，女性剪 ₩30,000起，每日10:00-20:00）。剪完步行到 Olive Young 江南鎮店逛逛再去新沙。', mapQuery:'준오헤어 가든강남역점', altText:'備選：Park Jun Beauty Lab 江南店 박준뷰티랩 강남점｜서울 강남구 강남대로110길 14 지상2층｜9號線／新盆唐線 新論峴站 신논현역 4號出口步行2分鐘｜每日10:00-20:00｜女性剪 ₩30,000起', isInfo:false, highlight:true, warning:false },
+          { day:1, time:'17:45 - 18:30', duration:'預計 45 分鐘', transport:'🚶 江南站步行4分鐘', title:'🛍️ Olive Young 江南鎮店（올리브영 강남 타운）', type:'其他', address:'서울특별시 서초구 강남대로 429 동일빌딩 1~3층｜首爾瑞草區江南大路429 1-3樓；「江南站 강남역」10號出口步行4分鐘／「新論峴站 신논현역」7號出口步行6分鐘', hours:'每日 10:00-22:30', mustOrder:'醫美前先補防曬、保濕、修護面膜；帶護照可辦退稅', budget:'依購物而定', tip:'剪髮若延誤就跳過這站，直接去新沙晚餐，不影響後面 Spa Lei。', mapQuery:'올리브영 강남 타운', altText:'', isInfo:false, highlight:false, warning:false },
+          { day:1, time:'20:45 - 23:00', duration:'預計 2 小時 15 分', transport:'🚶 꿉당步行約3分鐘／回程 🚕 Uber 到 L7 約15分鐘', title:'♨️ Spa Lei 新沙女性專用汗蒸幕（스파레이）', type:'其他', address:'서울특별시 서초구 강남대로107길 5 크레신빌딩｜首爾瑞草區江南大路107街5；3號線／新盆唐線「新沙站 신사역」5號出口步行約4分鐘（280m）', hours:'24小時營業，全年無休（週二09:00-10:00定期檢修）', mustOrder:'入場 ₩22,000／人（8小時，含汗蒸服；超時每小時+₩2,000）；搓澡、按摩另計', budget:'2人入場 ₩44,000', tip:'女性專用。晚餐後步行就到，不用再跨區。帶卸妝保養小樣；汗蒸後 Uber 回 L7（Uber 貼韓文地址：서울 강남구 테헤란로 415）。今晚烤肉+汗蒸已很滿，橋村炸雞改為「吃得下才叫」或移到隔天。', mapQuery:'스파레이 신사', altText:'', isInfo:false, highlight:true, warning:false },
+          { day:2, time:'10:45 - 11:35', duration:'預計 50 分鐘', transport:'🚶 Egg Drop 步行約8分鐘／🚇 江南站 강남역 10號出口', title:'🛍️ Olive Young 中央江南鎮店（올리브영 센트럴 강남 타운）', type:'其他', address:'서울특별시 서초구 강남대로 403 지하1층~지상4층｜首爾瑞草區江南大路403 B1-4樓；「江南站 강남역」10號出口步行約1分鐘', hours:'每日 10:00-22:30', mustOrder:'術後保濕、防曬、修護面膜一次買齊；帶護照退稅', budget:'依購物而定', tip:'醫美前先買好術後用品，下午做完就不用再逛。', mapQuery:'올리브영 센트럴 강남 타운', altText:'', isInfo:false, highlight:false, warning:false },
+          { day:2, time:'11:45 - 12:40', duration:'預計 55 分鐘', transport:'🚶 步行約7分鐘／🚇 9號線 新論峴站 신논현역 9號出口直結', title:'📚 教保文庫 江南店＋Hot Tracks（교보문고 강남점）', type:'其他', address:'서울특별시 서초구 강남대로 465 교보타워 지하1~2층｜首爾瑞草區江南大路465 教保塔 B1-B2；9號線「新論峴站 신논현역」9號出口直結／「江南站 강남역」10號出口步行約10分鐘', hours:'每日 09:30-22:00', mustOrder:'文具、韓國設計小物、香氛；室內避寒', budget:'免費入場', tip:'12:40 前離開，步行回江南站11號出口吃午餐剛好，不繞路。', mapQuery:'교보문고 강남점', altText:'', isInfo:false, highlight:false, warning:false },
+          { day:3, time:'11:15 - 12:30', duration:'預計 1 小時 15 分', transport:'🚶 貝果店步行約5分鐘', title:'🕶️ HAUS NOWHERE DOSAN（하우스 노웨어 도산｜Gentle Monster／Tamburins／NUDAKE）', type:'其他', address:'서울특별시 강남구 압구정로46길 50｜首爾江南區狎鷗亭路46街50；水仁盆唐線「狎鷗亭羅德奧站 압구정로데오역」5號出口步行約8-10分鐘', hours:'每日 11:00-21:00', mustOrder:'室內展覽型旗艦店，拍照、試墨鏡與香氛', budget:'免費入場', tip:'貝果吃完順路逛，12:30 前離開去韓一館午餐（步行約10分鐘或 Uber 5分鐘）。', mapQuery:'하우스 노웨어 도산', altText:'', isInfo:false, highlight:false, warning:false },
+          { day:3, time:'14:30 - 16:15', duration:'預計 1 小時 45 分', transport:'🚕 Uber 約15分鐘／🚇 9號線 奉恩寺站 봉은사역 7號出口', title:'🌌 星空圖書館＋COEX Mall（별마당도서관 스타필드 코엑스몰）', type:'其他', address:'서울특별시 강남구 영동대로 513 스타필드 코엑스몰 B1｜首爾江南區永東大路513 COEX Mall B1；2號線「三成站 삼성역」5/6號出口或9號線「奉恩寺站 봉은사역」7號出口地下直結', hours:'星空圖書館每日 10:30-22:00，免費', mustOrder:'13m大書牆拍照＋COEX室內逛街補買伴手禮；時間夠可加 SEA LIFE COEX水族館（씨라이프 코엑스 아쿠아리움，同棟B1，10:00-20:00，成人₩35,000，約1.5小時，二選一不要兩個都塞）', budget:'圖書館免費；水族館2人 ₩70,000（線上常有折扣）', tip:'16:15 準時離開：Uber 回 L7 拿行李約15分鐘，16:50 出發機場。Uber 貼韓文地址最準。', mapQuery:'별마당도서관 코엑스몰', altText:'同棟備選：SEA LIFE COEX 水族館 씨라이프 코엑스 아쿠아리움｜서울 강남구 영동대로 513 코엑스몰 B1｜9號線 奉恩寺站 봉은사역 7號出口｜10:00-20:00（19:00最後入場）｜成人 ₩35,000', isInfo:false, highlight:true, warning:false },
+          { day:3, time:'16:30 - 16:50', duration:'拿行李＋出發', transport:'🚕 Uber／機場巴士', title:'🧳 回 L7 拿行李，16:50 出發仁川機場', type:'交通', address:'서울특별시 강남구 테헤란로 415 L7 강남 바이 롯데｜首爾江南區德黑蘭路415；2號線「宣陵站 선릉역」10號出口', hours:'CI163 20:15 起飛，建議 17:45-18:15 抵達機場', mustOrder:'護照、退稅單、免稅品放隨身；液體保養品放託運', budget:'Uber 到機場約 ₩70,000-₩90,000（依路況）', tip:'不要拖到17:30後才出發，江南晚間車流慢。', mapQuery:'L7 강남 바이 롯데', altText:'', isInfo:true, highlight:true, warning:false }
+        ];
+        for (const item of newItems) await addDoc(publicCol('itinerary'), item);
+        for (const d of docs) {
+          const t = d.data().title || '';
+          if (t.includes('味贊王')) {
+            await updateDoc(publicDoc('itinerary', d.id), {
+              time:'19:00 - 20:30', duration:'預計 1.5 小時', transport:'🚇 新盆唐線 江南站 강남역 → 新沙站 신사역（2站）／🚕 Uber 約10分鐘',
+              title:'晚餐：꿉당 新沙本店（꿉당 신사본점，米其林必比登烤豬肉）',
+              address:'서울특별시 서초구 강남대로 615 1층｜首爾瑞草區江南大路615 1樓；3號線／新盆唐線「新沙站 신사역」5號出口出站即達，步行到 Spa Lei 約3分鐘',
+              hours:'週一至週五 15:00-22:50（最後點餐22:20）',
+              mustOrder:'KOKUMI 熟成豬頸肉／五花肉約 ₩21,000／份、KOKUMI 香氣白飯',
+              budget:'2人約 ₩55,000～₩70,000',
+              tip:'優化理由：原味贊王在三成，吃完還要跨區去新沙 Spa Lei；改新沙 꿉당 吃完步行3分鐘就到汗蒸幕。現場 CatchTable 候位，18:30前到較不用久等；若候位太久，備選味贊王三成店再 Uber 去 Spa Lei。',
+              mapQuery:'꿉당 신사본점',
+              altText:'備選（原計畫）：味贊王鹽烤肉 三成直營店 맛찬들왕소금구이 삼성직영점｜서울 강남구 삼성로104길 23｜9號線 三成中央站 삼성중앙역 5號出口步行4分鐘｜每日11:30-23:00'
+            });
+          } else if (t.includes('橋村炸雞')) {
+            await updateDoc(publicDoc('itinerary', d.id), { time:'23:15（可選）', tip:'Spa Lei 後回飯店若還吃得下再請櫃台代叫；吃不下就跳過，不要硬塞，隔天還有 BHC。宣陵店 02-556-3599。' });
+          } else if (t.includes('倫敦貝果')) {
+            await updateDoc(publicDoc('itinerary', d.id), { tip:'09:00 先用 CatchTable App 遠端候位（外國人可用英文版、免韓國手機號），叫號後約10分鐘內要到。先退房寄行李再出門，不要11:00才趕回飯店退房。吃不完可打包。' });
+          } else if (t.includes('退房')) {
+            await updateDoc(publicDoc('itinerary', d.id), { time:'08:45', duration:'出門前完成', mustOrder:'08:45 先退房＋寄放行李，再去島山吃貝果；檢查充電器、護照、退稅單。16:30 回來拿行李。' });
+          }
+        }
+      } catch (e) { console.error('itinerary optimization error:', e); }
     }
     // ---- ITINERARY RENDER & CRUD ----
     function parseStartTime(timeStr) {
@@ -1618,7 +1662,7 @@
                 ${item.duration ? `<span class="text-xs font-bold" style="color: var(--text-muted);">⏱️ ${item.duration}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${item.mapQuery ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-2.5 py-1 text-xs font-bold hidden sm:inline-flex items-center gap-1"><span>📍</span> 地圖</a>` : ''}
+                ${item.mapQuery ? `<a href="https://map.naver.com/p/search/${encodeURIComponent(item.mapQuery)}" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-2.5 py-1 text-xs font-bold hidden sm:inline-flex items-center gap-1"><span>📍</span> NAVER Map</a>` : ''}
                 ${actionBtns}
               </div>
             </div>
@@ -1629,7 +1673,7 @@
               ${item.mustOrder ? `<div><strong>🍽️ 必點/備註：</strong>${item.mustOrder}</div>` : ''}
               ${item.budget ? `<div><strong>💰 預估預算：</strong>${item.budget}</div>` : ''}
               ${item.tip ? `<div class="p-2.5 rounded-xl border mt-2 text-xs font-bold ${item.warning ? 'bg-red-50 border-red-400 text-red-700' : ''}" style="${item.warning ? '' : 'background-color: var(--secondary); border-color: var(--border-color);'}">${item.warning ? '' : '💡 '} ${item.tip}</div>` : ''}
-              ${item.mapQuery ? `<div class="sm:hidden pt-1"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-3 py-1 text-xs font-bold inline-flex items-center gap-1"><span>📍</span> Google Maps 導航</a></div>` : ''}
+              ${item.mapQuery ? `<div class="sm:hidden pt-1"><a href="https://map.naver.com/p/search/${encodeURIComponent(item.mapQuery)}" target="_blank" rel="noopener" class="retro-btn retro-btn-soft px-3 py-1 text-xs font-bold inline-flex items-center gap-1"><span>📍</span> NAVER Map 導航</a></div>` : ''}
             </div>
             ${altHtml}
           </div>
