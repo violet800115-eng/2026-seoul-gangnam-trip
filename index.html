@@ -1444,7 +1444,7 @@
         }
         window.appState.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderItinerary();
-        applyItineraryOptimization(snap.docs); applyItineraryV2(snap.docs); applyItineraryV3(snap.docs); applyItineraryV4(snap.docs); applyItineraryV5(snap.docs);
+        applyItineraryOptimization(snap.docs); applyItineraryV2(snap.docs); applyItineraryV3(snap.docs); applyItineraryV4(snap.docs); applyItineraryV5(snap.docs); applyMuwolNote(snap.docs);
       }, (e) => console.error('itinerary error:', e));
     }
 
@@ -1563,6 +1563,14 @@
       if(itineraryV5Running) return; itineraryV5Running=true;
       try{ for(const d of docs){ const t=d.data().title||''; if(t.includes('韓一館') && t.includes('午餐')) await deleteDoc(publicDoc('itinerary',d.id)); } }
       catch(e){console.error('v5',e);} itineraryV5Running=false;
+    }
+
+    let muwolNoteRunning=false;
+    async function applyMuwolNote(docs){
+      if(muwolNoteRunning) return; muwolNoteRunning=true;
+      try{ for(const d of docs){ const t=d.data().title||''; if(t.includes('無月食桌') && !(d.data().tip||'').includes('實名認證'))
+        await updateDoc(publicDoc('itinerary',d.id),{tip:(d.data().tip||'')+'（更新：Naver預約需實名認證帳號，外國旅客無法線上訂；請L7櫃台代打02-552-9280訂1/5 13:00 2人，或當天現場候位。）'}); } }
+      catch(e){console.error(e);} muwolNoteRunning=false;
     }
     // ---- ITINERARY RENDER & CRUD ----
     function parseStartTime(timeStr) {
