@@ -1444,7 +1444,7 @@
         }
         window.appState.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderItinerary();
-        applyItineraryOptimization(snap.docs); applyItineraryV2(snap.docs); applyItineraryV3(snap.docs); applyItineraryV4(snap.docs);
+        applyItineraryOptimization(snap.docs); applyItineraryV2(snap.docs); applyItineraryV3(snap.docs); applyItineraryV4(snap.docs); applyItineraryV5(snap.docs);
       }, (e) => console.error('itinerary error:', e));
     }
 
@@ -1534,8 +1534,7 @@
       if(itineraryV3Running) return; if(docs.some(d=>(d.data().title||'').includes('봉피양'))) return; itineraryV3Running=true;
       const need=[
         {key:'倫敦貝果',item:{day:3,time:'09:30 - 10:45',duration:'預計 1 小時 15 分',transport:'🚕 Uber 約15分鐘／🚇 水仁盆唐線 狎鷗亭羅德奧站 압구정로데오역 5號出口步行7分鐘',title:'早午餐：倫敦貝果博物館 島山店（런던베이글뮤지엄 도산점）',type:'美食',address:'서울특별시 강남구 언주로168길 33 1,2층｜首爾江南區彥州路168街33；狎鷗亭羅德奧站 압구정로데오역 5號出口步行約7分鐘',hours:'每日 08:00-18:00',mustOrder:'青蔥乳酪夾心貝果 ₩8,500、磚塊蜂蜜奶油起司貝果 ₩7,500、松露奶油蘑菇濃湯 ₩12,800',budget:'2人約 ₩35,000～₩42,000',tip:'09:00先用CatchTable遠端候位，叫號後10分鐘內到。吃完10:45離開，Uber回L7退房寄行李，再去HAUS DOSAN。【介紹】首爾最紅貝果店之一，英倫復古風、島山店空間寬敞。【預約】當天09:00 CatchTable遠端候位，外國人可用英文版免韓國手機號。',mapQuery:'런던베이글뮤지엄 도산점',altText:'',isInfo:false,highlight:false,warning:false}},
-        {key:'退房',item:{day:3,time:'11:00 前',duration:'貝果後回飯店退房',transport:'🚕 Uber 約10分鐘',title:'L7 江南樂天飯店退房 & 寄放行李',type:'其他',address:'서울특별시 강남구 테헤란로 415｜首爾江南區德黑蘭路415；宣陵站 선릉역 10號出口',hours:'11:00前退房',mustOrder:'先吃貝果再退房：10:45離開貝果店，Uber回L7，11:00前退房寄放行李；檢查充電器、護照、退稅單。16:30回來拿行李。',budget:'',tip:'【介紹】行李寄放櫃台後輕裝逛島山與COEX。【預約】不用預約，退房時告知寄放即可。',mapQuery:'L7 강남 바이 롯데',altText:'',isInfo:true,highlight:true,warning:false}},
-        {key:'韓一館',item:{day:3,time:'13:00 - 14:15',duration:'預計 1 小時 15 分',transport:'🚶 HAUS步行約10分鐘／🚕 Uber 5分鐘',title:'午餐：韓一館 狎鷗亭本店（한일관 압구정본점）',type:'美食',address:'서울특별시 강남구 압구정로38길 14｜首爾江南區狎鷗亭路38街14；3號線 狎鷗亭站 압구정역 2號出口步行5分鐘',hours:'每日 11:30-21:30（最後點餐20:30）',mustOrder:'午間銅盤韓牛烤肉定食 ₩35,000（至14:30）、骨董飯 ₩19,000、韓牛排骨湯 ₩22,000',budget:'2人約 ₩54,000～₩70,000',tip:'【介紹】1939年百年韓食老店、米其林必比登，銅盤韓牛與骨董飯招牌。【預約】建議事前電話預約 02-732-3735（官網無線上訂位），2人13:00。',mapQuery:'한일관 압구정본점',altText:'',isInfo:false,highlight:false,warning:false}}
+        {key:'退房',item:{day:3,time:'11:00 前',duration:'貝果後回飯店退房',transport:'🚕 Uber 約10分鐘',title:'L7 江南樂天飯店退房 & 寄放行李',type:'其他',address:'서울특별시 강남구 테헤란로 415｜首爾江南區德黑蘭路415；宣陵站 선릉역 10號出口',hours:'11:00前退房',mustOrder:'先吃貝果再退房：10:45離開貝果店，Uber回L7，11:00前退房寄放行李；檢查充電器、護照、退稅單。16:30回來拿行李。',budget:'',tip:'【介紹】行李寄放櫃台後輕裝逛島山與COEX。【預約】不用預約，退房時告知寄放即可。',mapQuery:'L7 강남 바이 롯데',altText:'',isInfo:true,highlight:true,warning:false}}
       ];
       try{ for(const n of need){ if(!docs.some(d=>(d.data().title||'').includes(n.key))) await addDoc(publicCol('itinerary'),n.item); } }
       catch(e){console.error('itinerary v3 error:',e);} itineraryV3Running=false;
@@ -1557,6 +1556,13 @@
         }
         if(!docs.some(d=>(d.data().title||'').includes('봉피양'))) await addDoc(publicCol('itinerary'),{day:3,time:'16:00 - 17:00',duration:'預計 1 小時（出發機場前一餐）',transport:'🚕 COEX Uber 約10分鐘／🚇 7號線 清潭站 청담역 8號出口步行8分鐘',title:'🍖 晚餐（推薦）：봉피양 清潭店（봉피양 청담점，壁제갈비系排骨＋平壤冷麵）',type:'美食',address:'서울특별시 강남구 삼성로147길 36｜首爾江南區三成路147街36；7號線「清潭站 청담역」8號出口步行約8分鐘',hours:'每日 11:30-21:30',mustOrder:'豬排骨（돼지목심 본갈비）、平壤冷麵（평양냉면）、壁제雪濃湯',budget:'2人約 ₩60,000～₩90,000（依點肉量）',tip:'【介紹】壁제갈비系名店，排骨與平壤冷麵是招牌，環境安靜適合返台前好好吃一餐，離COEX與飯店都近。【預約】可電話預約 02-548-9291，建議訂16:00 2人；吃完Uber回L7拿行李約10分鐘。備選：河東館COEX店 하동관 코엑스몰직영점（COEX B1，70年韓牛湯，16:30-19:00晚市，免預約但與Day1湯飯重複）。',mapQuery:'봉피양 청담점',altText:'備選：河東館 COEX Mall直營店 하동관 코엑스몰직영점｜서울 강남구 영동대로 513 코엑스몰 B1 J101｜三成站 삼성역 5號出口｜10:30-19:00（15:00-16:30休息）｜韓牛清燉湯',isInfo:false,highlight:true,warning:false});
       }catch(e){console.error('itinerary v4 error:',e);} itineraryV4Running=false;
+    }
+
+    let itineraryV5Running=false;
+    async function applyItineraryV5(docs){
+      if(itineraryV5Running) return; itineraryV5Running=true;
+      try{ for(const d of docs){ const t=d.data().title||''; if(t.includes('韓一館') && t.includes('午餐')) await deleteDoc(publicDoc('itinerary',d.id)); } }
+      catch(e){console.error('v5',e);} itineraryV5Running=false;
     }
     // ---- ITINERARY RENDER & CRUD ----
     function parseStartTime(timeStr) {
